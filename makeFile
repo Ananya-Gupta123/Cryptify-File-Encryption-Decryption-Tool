@@ -1,0 +1,40 @@
+CXX = g++	#making a var from cxx, store g++ to it
+
+#flag variable make, tell version of c++, -g for debugging , -wall to recieve warnings, then link all folders (-I) is mendatory
+CXXFLAGS = -std=c++17 -g -Wall -I. -Iencrypt_decrypt -IfileHandling -Iprocesses
+
+MAIN_TARGET = encrypt_decrypt   #main file will be create named enc_dec
+CRYPTION_TARGET = cryption      #make another file cryption bec it also has a main(), make executable of cry also
+
+MAIN_SRC = main.cpp \           #main source file is created by main file with also all cpp files
+           processes/processManagement.cpp \
+           fileHandling/IO.cpp \
+           fileHandling/readEnvironment.cpp \
+           encrypt_decrypt/cryption.cpp
+
+CRYPTION_SRC = encrypt_decrypt/cryptionMain.cpp \   #for testing cryption,its main method file and all its related files are provided
+               encrypt_decrypt/cryption.cpp \
+               fileHandling/IO.cpp \
+               fileHandling/readEnvironment.cpp
+
+MAIN_OBJ = $(MAIN_SRC:.cpp=.o)      #make obj files of all cpp files
+CRYPTION_OBJ = $(CRYPTION_SRC:.cpp=.o)  #make obj files of all cryption cpp files
+
+all: $(MAIN_TARGET) $(CRYPTION_TARGET)      
+
+$(MAIN_TARGET): $(MAIN_OBJ) #Ruke is defined-: main source file will be created by using object files (which are copied)
+#How created-> by g++, all flags defined, $^ -means take all cpp files, represent list of all dependencies that have to compiled or linked to create the target (-o)-> make one object. $@-> represent filename of target which is encrypt decrypt
+	$(CXX) $(CXXFLAGS) $^ -o $@     
+
+#same for cryption
+$(CRYPTION_TARGET): $(CRYPTION_OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+%.o: %.cpp          #.o file will be created by .cpp file , % means any char(name) can be there
+# below- $< means any cpp files input, $@ means object file output
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+clean:   #delete objects files
+	rm -f $(MAIN_OBJ) $(CRYPTION_OBJ) $(MAIN_TARGET) $(CRYPTION_TARGET)
+
+.PHONY: clean all
